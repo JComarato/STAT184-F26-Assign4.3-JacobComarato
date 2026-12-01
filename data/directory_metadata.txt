@@ -1,0 +1,8 @@
+This directory contains one dataset used for Stat 184 Assignment 4.3
+
+Files:
+  - covid_dataset.csv: dataset including all information utilized in data analysis for Assignment 4.3
+  
+Purpose:
+This folder stores local data files required to run the analysis contained in the repository's code folder.
+The data file is kept locally and is ignoredby Git through the .gitignore file. 
