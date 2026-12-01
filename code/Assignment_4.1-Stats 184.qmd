@@ -1,0 +1,288 @@
+---
+title: "COVID Vaccine Analysis"
+author: 
+ - "Jacob Comarato"
+ - "Mocha"
+date: "11/18/2026"
+format: typst
+toc: True
+---
+
+\newpage
+
+# Introduction: COVID Vaccine Analysis
+
+In 2021, COVID-19 vaccines had been administered to millions of individuals, and public health officials were interested in evaluating their effectiveness at reducing severe outcomes. The goal of this analysis is to investigate whether vaccination is associated with lower mortality rates among individuals infected with COVID-19. The data set used in this study contains information on vaccination status, age group, and infection outcome (death or survival). Through the use of summary tables and visualizations, this report explores patterns in mortality and examines how age may influence the relationship between vaccination status and mortality.
+
+![](https://www.lachmanconsultants.com/wp-content/uploads/2021/03/iStock-1253358164-e1614950183681.jpg){width="665"}
+
+*Figure: COVID-19 vaccine vials representing the vaccination efforts whose effectiveness is evaluated throughout this report.*
+
+```{r}
+#| label: load-packages
+#| echo: False
+#| warning: False
+#| message: False
+#| include: False
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(kableExtra)
+library(knitr)
+```
+
+\newpage
+
+## Load and Explore Data
+
+The COVID data set is imported into R Studio and a preliminary examination of the variables is performed to understand the structure of the data.
+
+```{r}
+#| label: load-data
+#| echo: False
+data <- read.csv("./covid_dataset.csv")
+
+head(data)
+summary(data)
+```
+
+The data set includes `r nrow(data)` observations, providing a large sample for comparing mortality outcomes across different groups.
+
+## Mortality Rate Analysis
+
+### Mortality Rates by Vaccine Status
+
+To begin assessing vaccine effectiveness, mortality rates are compared between vaccinated and unvaccinated individuals. A contingency table and summary table are created to examine differences in death rates across vaccine status groups.
+
+```{r}
+#| label: mortality-rates-vaccine
+table(data$vaccine_status, data$outcome)
+
+mortality_rates_vaccine <- data %>%
+  group_by(vaccine_status) %>%
+  summarize(
+    Total = n(),
+    Deaths = sum(outcome == "death"),
+    `Mortality Rate` = Deaths / Total
+  ) %>%
+  kable(
+    col.names = c("Vaccine Status", "Sample Size", "Deaths", "Mortality Rate")
+  ) 
+
+mortality_rates_vaccine
+```
+
+#### Key Takeaway
+
+The mortality rates for vaccinated and unvaccinated individuals provides an initial comparison of COVID-19 outcomes across vaccination groups. While differences in mortality may suggest an association between vaccination status and survival, age is an important factor that could influence these results. *Therefore, additional analysis by age group is necessary before drawing conclusions about vaccine effectiveness.*
+
+### Mortality Rates by Age Group
+
+Because age is a known risk factor for COVID-19 mortality, mortality rates are calculated separately for each age group. This helps identify whether differences in mortality may be associated with age.
+
+```{r}
+#| label: mortality-rates-age
+#| echo: False
+mortality_rate_age <- data %>%
+  select(age_group, outcome) %>%
+  group_by(age_group) %>%
+  summarize(
+    Total = n(),
+    Deaths = sum(outcome == "death"),
+    mortality_Rate = Deaths / Total
+  ) %>%
+  kable(
+    col.names = c("Age Group", "Sample Size", "Deaths", "Mortality Rate")
+  ) 
+
+mortality_rate_age
+```
+
+#### Key Takeaway
+
+The age group analysis highlights the importance of considering age when evaluating COVID-19 mortality outcomes. Because mortality risk often differs across age groups, examining *vaccination status* within these groups can provide a more meaningful assessment of whether vaccination is associated with reduced mortality.
+
+\newpage
+
+## Study Populations by Age and Vaccination Status
+
+Before evaluating mortality outcomes, it is important to understand how participants are distributed across age groups and vaccination status categories. The following visualization displays the frequency of observations in each subgroup. As shown in @fig-study-population, the study participants are distributed across age groups and vaccination statuses.
+
+```{r}
+#| label: fig-study-population 
+#| echo: False
+#| warning: False
+#| message: False
+#| fig-alt: "bar chart showing the number of vaccinated and unvaccinated individuals within each age group"
+#| fig-width: 8
+#| fig-height: 5
+applications_vaccine_status_age <- data %>%
+  select(age_group, vaccine_status) %>%
+  group_by(age_group, vaccine_status) %>%
+  summarize(
+    Total = n()
+  )
+
+ggplot(
+  applications_vaccine_status_age,
+  aes(x = age_group, y = Total, fill = vaccine_status)
+) +
+  geom_bar(stat = "identity", position = "dodge") +
+  labs(
+    title = "Study Population by Age and Vaccine Status",
+    x = "Age Group",
+    y = "Frequency",
+    fill = "Vaccine Status"
+  ) +
+  theme_minimal()
+```
+
+\newpage
+
+## Mortality Rates by Age and Vaccination Status
+
+While overall mortality rates provide useful information, age may influence the apparent effectiveness of vaccination. To account for this factor, mortality rates are calculated separately for each combination of age group and vaccination status. This visualization allows for a more meaningful comparison of mortality risk within age categories. Figure @fig-mortality-rates compares mortality rates across age groups and vaccination statuses, allowing for a direct comparison of mortality risk between the study populations.
+
+```{r}
+#| label: fig-mortality-rates
+#| echo: False
+#| warning: False
+#| message: False
+#| fig-alt: "Bar chart comparing mortality rates between vaccinated and unvaccinated individuals within each age group."
+#| fig-width: 8
+#| fig-height: 5
+mortality_rates_vaccine_status_age <- data %>%
+  group_by(age_group, vaccine_status) %>%
+  summarize(
+    Total = n(),
+    Deaths = sum(outcome == "death"),
+    mortality_Rate = Deaths / Total
+  )
+
+ggplot(
+  mortality_rates_vaccine_status_age,
+  aes(
+    x = age_group,
+    y = mortality_Rate,
+    fill = vaccine_status
+  )
+) +
+  geom_bar(stat = "identity", position = "dodge") +
+  labs(
+    title = "Mortality Rates by Age and Vaccine Status",
+    x = "Age Group",
+    y = "Mortality Rate",
+    fill = "Vaccine Status"
+  ) +
+  theme_minimal()
+```
+
+# Conclusion
+
+This analysis examined the relationship between COVID-19 vaccination status and mortality outcomes among infected individuals. Mortality rates were compared across vaccination groups and age groups, and additional visualizations were used to examine how these factors interact. The results demonstrate the importance of considering age when evaluating mortality outcomes and provide evidence that can be used to ascertain the relationship between vaccination status and COVID-19 mortality.
+
+### Additional Resources
+
+Readers interested in learning more about COVID-19 vaccines, vaccine effectiveness, and current public health recommendations can visit the Centers for Disease Control and Prevention (CDC):
+
+[CDC COVID-19 Vaccines](https://www.cdc.gov/covid/vaccines/)
+
+### References
+
+Lachman Consultants. (2021). *COVID-19 vaccine vials* \[Photograph\]. Retrieved from https://www.lachmanconsultants.com/category/covid-19/page/2/
+
+# Code Appendix
+
+```{r}
+#| label: code-appendix
+#| eval: False
+#load packages
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(kableExtra)
+library(knitr)
+
+# Prompt:
+# The year is 2021. Now that millions of people have been vaccinated and 
+# subsequently infected by COVID, the FDA is re-investigating the efficacy of the
+# vaccine. As an analyst at the FDA, you are tasked with answering the question -
+# does the COVID vaccine reduce the mortality rate of COVID infection?
+# (We are keeping the analysis limited to this data set.)
+
+#load the data
+data <- read.csv("./covid_dataset.csv")
+
+#EDA
+head(data)
+summary(data)
+
+# Calculate the mortality rates by vaccine_status
+table(data$vaccine_status, data$outcome)
+
+mortality_rates_vaccine <- data %>%
+  group_by(vaccine_status) %>%
+  summarize(
+    Total = n(),
+    Deaths = sum(outcome == "death"),
+    `Mortality Rate` = Deaths / Total
+  ) %>%
+  kable(
+    col.names = c("Vaccine Status", "Sample Size", "Deaths", "Mortality Rate")
+  ) %>%
+  kable_classic()
+
+mortality_rates_vaccine
+
+#mortality rate by age_group
+mortality_rate_age <- data %>%
+  select(age_group, outcome) %>%
+  group_by(age_group) %>%
+  summarize(
+    Total = n(),
+    Deaths = sum(outcome == "death"),
+    mortality_Rate = Deaths / Total
+  ) %>%
+  kable(
+    col.names = c("Age Group", "Sample Size", "Deaths", "Mortality Rate")
+  ) %>%
+  kable_classic()
+
+mortality_rate_age
+
+#Applications by vaccine_status, age_group
+applications_vaccine_status_age <- data %>%
+  select(age_group, vaccine_status) %>%
+  group_by(age_group, vaccine_status) %>%
+  summarize(
+    Total = n()
+  )
+ggplot(applications_vaccine_status_age, aes(x = age_group, y = Total, fill = vaccine_status)) +
+  geom_bar(stat = "identity", position = "dodge") +
+  labs(title = "Study Population by Age and Vaccine Status", 
+       x = "Age Group", 
+       y = "Frequency",
+       fill = "Vaccine Status") +
+  theme_minimal()
+
+#See mortality rates broken down by vaccine_status and age_group
+mortality_rates_vaccine_status_age <- data %>%
+  group_by(age_group, vaccine_status) %>%
+  summarize(
+    Total = n(),
+    Deaths = sum(outcome == "death"),
+    mortality_Rate = Deaths / Total
+  )
+
+head(mortality_rates_vaccine_status_age)
+
+ggplot(mortality_rates_vaccine_status_age, aes(x = age_group, y = mortality_Rate, fill = vaccine_status)) +
+  geom_bar(stat = "identity", position = "dodge") +
+  labs(title = "Mortality Rates by Age and Vaccine Status", 
+       x = "Age Group", 
+       y = "Mortality Rate",
+       fill = "Vaccine Status"
+  ) +
+  theme_minimal()
+
+```
